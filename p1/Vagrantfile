@@ -23,7 +23,7 @@ Vagrant.configure("2") do |config|
     SHELL
 
     server.vm.provision "k3s-server" ,type: "shell", after: "dependencies", inline: <<-SHELL
-    curl -sfL https://get.k3s.io | sh -s - --advertise-address #{env['SERVER_IP']} --node-ip #{env['SERVER_IP']} --token #{env['TOKEN']}
+    curl -sfL https://get.k3s.io | sh -s - --advertise-address #{env['SERVER_IP']} --node-ip #{env['SERVER_IP']} --token #{env['TOKEN']} --write-kubeconfig-mode 644
     SHELL
   end
 
