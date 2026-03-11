@@ -1,0 +1,30 @@
+env = {}
+File.read(".env").split("\n").each do |ef|
+  env[ef.split("=")[0]] = ef.split("=")[1]
+end
+
+Vagrant.configure("2") do |config|
+
+  config.vm.box = "debian/bookworm64"
+  config.vm.box_version = "12.20250126.1"
+
+  config.vm.define env['SERVER_HOSTNAME'] do |server|
+    server.vm.network "private_network", ip: env['SERVER_IP']
+    server.vm.hostname = env['SERVER_HOSTNAME']
+
+    server.vm.provider "libvirt" do |lv|
+      lv.cpus = "2"
+      lv.memory = "2048"
+    end
+
+    server.vm.provision "shell", name: "dependencies", inline: <<-SHELL
+    apt update && apt upgrade -y
+    apt install curl -y
+    SHELL
+
+    server.vm.provision "k3s-server" ,type: "shell", after: "dependencies", inline: <<-SHELL
+    curl -sfL https://get.k3s.io | sh -s - --advertise-address #{env['SERVER_IP']} --node-ip #{env['SERVER_IP']} --token #{env['TOKEN']} --write-kubeconfig-mode 644
+    SHELL
+  end
+
+end
