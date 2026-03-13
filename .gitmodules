@@ -1,6 +1,3 @@
-[submodule "obsidian"]
-	path = obsidian
-	url = git@gitlab.com:Tourneboule21/obsidian.git
 [submodule "doc"]
 	path = doc
 	url = git@github.com:Tourneboule21/IoT-doc.git
