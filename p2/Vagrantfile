@@ -31,7 +31,7 @@ Vagrant.configure("2") do |config|
       --write-kubeconfig-mode 644
     SHELL
 
-    server.vm.provision "shell", name: "services", after: "k3s-server", path: "scripts/services.sh"
+    server.vm.provision "shell", name: "services", after: "k3s-server", path: "scripts/services.sh", run: "always"
   end
 
 end
