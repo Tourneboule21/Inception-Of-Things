@@ -17,7 +17,7 @@ metadata:
   name: red-tetris-deployment
   labels:
     app: red-tetris
-    phase: test
+    phase: prod
 spec:
   selector:
     matchLabels:
