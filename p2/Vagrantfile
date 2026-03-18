@@ -5,8 +5,8 @@ end
 
 Vagrant.configure("2") do |config|
 
-  config.vm.box = "debian/bookworm64"
-  config.vm.box_version = "12.20250126.1"
+  config.vm.box = "debian/trixie64"
+  config.vm.box_version = "13.20260121.1"
 
   config.vm.define env['SERVER_HOSTNAME'] do |server|
     server.vm.network "private_network", ip: env['SERVER_IP']
@@ -17,14 +17,13 @@ Vagrant.configure("2") do |config|
       lv.memory = "2048"
     end
 
-    server.vm.provision "shell", name: "dependencies", inline: <<-SHELL
-    apt update && apt upgrade -y
-    apt install curl -y
-    SHELL
+    server.vm.provision "shell", name: "dependencies", path: "scripts/dependencies.sh"
 
-    server.vm.provision "k3s-server" ,type: "shell", after: "dependencies", inline: <<-SHELL
-    curl -sfL https://get.k3s.io | sh -s - --advertise-address #{env['SERVER_IP']} --node-ip #{env['SERVER_IP']} --token #{env['TOKEN']} --write-kubeconfig-mode 644
+    server.vm.provision "k3s-server", type: "shell", after: "dependencies", inline: <<-SHELL
+      curl -sfL https://get.k3s.io | sh -s - \
+      --node-ip #{env['SERVER_IP']} \
+      --token #{env['TOKEN']} \
+      --write-kubeconfig-mode 644
     SHELL
   end
-
 end

@@ -5,8 +5,8 @@ end
 
 Vagrant.configure("2") do |config|
 
-  config.vm.box = "debian/bookworm64"
-  config.vm.box_version = "12.20250126.1"
+  config.vm.box = "debian/trixie64"
+  config.vm.box_version = "13.20260121.1"
 
   config.vm.define env['SERVER_HOSTNAME'] do |server|
     server.vm.network "private_network", ip: env['SERVER_IP']
