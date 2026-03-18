@@ -8,7 +8,7 @@ Vagrant.configure("2") do |config|
   config.vm.box = "debian/bookworm64"
   config.vm.box_version = "12.20250126.1"
 
-  config.vm.network "forwarded_port", guest: 80, host: 8082, adapter: "eth1", host_ip: "0.0.0.0", gateway_ports: true
+  config.vm.network "forwarded_port", guest: 80, host: 80, adapter: "eth1", host_ip: "0.0.0.0", gateway_ports: true
 
   config.vm.define env['SERVER_HOSTNAME'] do |server|
     server.vm.network "private_network", ip: env['SERVER_IP']
