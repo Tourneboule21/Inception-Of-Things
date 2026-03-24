@@ -37,7 +37,8 @@ if [ ${CLUSTER_ALREADY_EXIST} -eq 1 ]; then
 	k3d cluster delete ${CLUSTER_NAME}
 fi
 printf "\e[38;2;39;132;245mCreate new ${CLUSTER_NAME} cluster...\e[0m\n"
-k3d cluster create -p "8083:80" ${CLUSTER_NAME}
+k3d cluster create -p "80:80@loadbalancer" -p "22:22@loadbalancer" -p "443:443@loadbalancer" ${CLUSTER_NAME}
+#--k3s-arg "--disable=traefik@server:0"
 
 kubectl create namespace dev
 kubectl create namespace argocd
@@ -60,4 +61,5 @@ ARGO_CD_DEFAULT_PASSWORD=$(echo ${ARGO_CD_SET_PASSWORD} | cut -d' ' -f1)
 ARGO_CD_DEFAULT_PASSWORD_MSG=$(echo ${ARGO_CD_SET_PASSWORD} | cut -d' ' -f2-)
 printf "\e[38;2;39;132;245mLogin:\e[0m admin\n\e[38;2;39;132;245mPassword:\e[0m ${ARGO_CD_DEFAULT_PASSWORD}\n${ARGO_CD_DEFAULT_PASSWORD_MSG}\n"
 
-kubectl port-forward svc/argocd-server 8082:80 2>&1 > /dev/null &
+kubectl apply -f argo-ingress.yaml
+# kubectl port-forward svc/argocd-server 8082:80 2>&1 > /dev/null &

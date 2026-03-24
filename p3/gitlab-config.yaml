@@ -1,0 +1,54 @@
+global:
+  edition: ce
+
+  hosts:
+    https: false
+    domain: giot.com
+    gitlab:
+      name: gitlab.giot.com
+    minio:
+      name: minio.giot.com
+
+  ingress:
+    enabled: true
+    provider: traefik
+    class: traefik
+    configureCertmanager: false
+    tls:
+      enabled: false
+    annotations:
+      traefik.ingress.kubernetes.io/router.tls: "false"
+      traefik.ingress.kubernetes.io/router.entrypoints: web
+
+  spamcheck:
+    enabled: false
+
+gitlab-shell:
+  traefik:
+    tcpAnnotations:
+      traefik.ingress.kubernetes.io/router.tls: "false"
+      traefik.ingress.kubernetes.io/router.entrypoints: web
+
+installCertmanager: false
+
+nginx-ingress:
+  enabled: false
+
+registry:
+  enabled: false
+
+gitlab-runner:
+  install: false
+
+gitlab-exporter:
+  install: false
+
+sidekiq:
+  enabled: false
+
+gitlab:
+  toolbox:
+    enabled: false
+
+prometheus:
+  install: false
