@@ -31,6 +31,9 @@ gitlab-shell:
 
 installCertmanager: false
 
+webservice:
+  workerProcesses: 1
+
 nginx-ingress:
   enabled: false
 
