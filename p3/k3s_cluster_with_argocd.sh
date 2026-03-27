@@ -1,8 +1,20 @@
 #!/bin/bash
 
 CLUSTER_NAME=${1:-iot-p3}
-ARGO_CD_ARGS=${2:-argocd-cmd-params.yaml}
+ARGO_CD_ARGS=argocd-cmd-params.yaml
 CLUSTER_ALREADY_EXIST=0
+
+info_message() {
+	printf "\e[38;2;39;132;245m[INFO]\e[0m $@"
+}
+
+warning_message() {
+	printf "\e[38;2;245;214;39m[WARNING]\e[0m $@"
+}
+
+error_message() {
+	printf "\e[38;2;245;39;39m[ERROR]\e[0m $@"
+}
 
 cancel() {
 	printf "Cancel...\n"
@@ -13,7 +25,7 @@ check_cluster() {
 	local confirm=""
 
 	if [[ $(k3d cluster list --no-headers | grep ${CLUSTER_NAME}) != "" ]]; then
-		printf "\e[38;2;245;214;39mWarning:\e[0m Cluster ${CLUSTER_NAME} already exist.\n" 
+		warning_message "Cluster ${CLUSTER_NAME} already exist.\n" 
 		while [[ ${confirm} != "y" && ${confirm} != "Y" ]]; do
 			read -s -n1 -p "Proceed anyway [y/N]: " confirm
 			printf "\n"
@@ -25,6 +37,38 @@ check_cluster() {
 	fi
 }
 
+check_groups() {
+	if [[ $(groups) != *"docker"* && $(id -u) != 0 ]]; then
+		error_message "You are not in the docker group. Add yourself to the docker group before using k3d\n"
+	fi
+}
+
+check_dependencies() {
+
+	local missing_dep=""
+	local dep_list="docker:kubectl:k3d:helm"
+
+	local IFS=':'
+	for dep in $dep_list; do
+		dep_path=$(which ${dep} 2>&1>/dev/null)
+		if [[ $? != 0 ]]; then
+			echo $dep Fail
+			if [[ $missing_dep == "" ]]; then
+				missing_dep=$dep
+			else
+				missing_dep=${missing_dep}:${dep}
+			fi
+		else
+			echo $dep Ok
+		fi
+	done
+
+	unset IFS
+	if [[ ${missing_dep} != "" ]]; then
+		./install_dependencies.sh $missing_dep
+	fi
+}
+
 display_login() {
 	printf "\e[38;2;39;132;245m--- ${1} ---\nLogin:\e[0m ${2}\n\e[38;2;39;132;245mPassword:\e[0m ${3}\n"
 	if [[ ${4} ]]; then
@@ -33,36 +77,39 @@ display_login() {
 	printf "\e[38;2;39;132;245m--------------\e[0m\n"
 }
 
-if [[ $1 == "--help" ]]; then
-	echo "${0} <cluster name> <argocd params yaml>"
-	exit 0
-fi
+info_message "Checking for dependencies...\n"
+check_dependencies
+
+check_groups
+
+exit 0
 
 check_cluster
 
 if [ ${CLUSTER_ALREADY_EXIST} -eq 1 ]; then
-	printf "\e[38;2;39;132;245mDelete ${CLUSTER_NAME} cluster...\e[0m\n"
+	# printf "\e[38;2;39;132;245mDelete ${CLUSTER_NAME} cluster...\e[0m\n"
+	info_message "Delete ${CLUSTER_NAME} cluster...\n"
 	k3d cluster delete ${CLUSTER_NAME}
 fi
-printf "\e[38;2;39;132;245mCreate new ${CLUSTER_NAME} cluster...\e[0m\n"
-# k3d cluster create -p "80:80@loadbalancer" -p "22:22@loadbalancer" -p "443:443@loadbalancer" ${CLUSTER_NAME}
+
+info_message "Create new ${CLUSTER_NAME} cluster...\n"
 k3d cluster create ${CLUSTER_NAME}
 
 kubectl create ns dev
 kubectl create ns argocd
 kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
-if [ $? -ne 0 ]; then
-	printf "\e[38;2;245;39;39Error\e[0m\n"
+if [[ $? != 0 ]]; then
+	error_message "Failed to install agrocd\n"
 	exit $?
 fi
 kubectl config set-context --current --namespace=argocd
 
-printf "\e[38;2;39;132;245mPatch the argo cd config with ${ARGO_CD_ARGS}\e[0m\n"
+info_message "Patch the argo cd config with ${ARGO_CD_ARGS}\n"
 kubectl apply -f ${ARGO_CD_ARGS}
 
-printf "\e[38;2;39;132;245mWait for every pods to be ready...\e[0m\n"
+info_message "Wait for every pods to be ready...\n"
 kubectl wait --for=condition=Ready pods --all --timeout=-1s
-printf "\e[38;2;39;132;245mDone.\e[0m\n"
+info_message "ArgoCD is up\n"
 
 ARGO_CD_SET_PASSWORD=$(argocd admin initial-password -n argocd)
 ARGO_CD_DEFAULT_PASSWORD=$(echo ${ARGO_CD_SET_PASSWORD} | cut -d' ' -f1)
@@ -72,6 +119,7 @@ kubectl apply -f argo-ingress.yaml
 
 # Install GitLab with HelmChart
 
+info_message "Installing gitlab...\n"
 kubectl create ns gitlab
 kubectl config set-context --current --namespace=gitlab
 
