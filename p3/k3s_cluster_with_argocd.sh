@@ -82,8 +82,6 @@ check_dependencies
 
 check_groups
 
-exit 0
-
 check_cluster
 
 if [ ${CLUSTER_ALREADY_EXIST} -eq 1 ]; then
@@ -125,14 +123,11 @@ kubectl config set-context --current --namespace=gitlab
 
 helm install gitlab gitlab/gitlab -f gitlab-config.yaml
 
-# Add listen to ssh port in traefik
-kubectl apply -f traefik-ssh-config.yaml
-
-# Create an IngressRoute to redirect ssh to gitlab-shell
-kubectl apply -f gitlab-ssh-ingressroute.yaml
+# Add listen to ssh port in traefik and create ingress route for gitlab-shell
+kubectl apply -f ssh-config.yaml
 
 # Add gitlab.giot.com hostname in coredns Corefile hosts plugin
-kubectl apply -f corefile_update.yaml
+kubectl apply -f corefile-update.yaml
 
 # Display info for ArgoCD and GitLab
 display_login ArgoCD admin ${ARGO_CD_DEFAULT_PASSWORD} "${ARGO_CD_DEFAULT_PASSWORD_MSG}"
