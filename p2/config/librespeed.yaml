@@ -1,0 +1,44 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: librespeed-service
+spec:
+  selector:
+    app: librespeed
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: librespeed-svc
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: librespeed-deployment 
+  labels:
+    app: librespeed
+spec:
+  selector:
+    matchLabels:
+      app: librespeed 
+  template:
+    metadata:
+      labels:
+        app: librespeed
+    spec:
+      containers:
+      - name: librespeed
+        image: linuxserver/librespeed
+        ports:
+        - containerPort: 80
+          name: librespeed-svc
+        env:
+          - name: PUID
+            value: "1000"
+          - name: PGID
+            value: "1000"
+          - name: TZ
+            value: "Etc/UTC"
+          - name: PASSWORD
+            value: "42"
+        
+
