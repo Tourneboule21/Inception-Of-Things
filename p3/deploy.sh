@@ -1,6 +1,13 @@
 #!/bin/bash
 
-k3d cluster create iot-p3
+CLUSTER_EXIST=$(k3d cluster list | sed -n 2,2p | awk {'printf $1'})
+
+if [ "$CLUSTER_EXIST" = "iot-p3" ] ; then
+	printf "Cluster already exist\n"
+	k3d cluster delete iot-p3
+else
+	k3d cluster create iot-p3
+fi
 
 kubectl create namespace dev
 kubectl create namespace argocd
@@ -21,3 +28,5 @@ argocd app create $ARGO_NAME --repo https://github.com/Tourneboule21/test-app --
 argocd app sync $ARGO_NAME
 
 printf "login admin:$ARGO_PASS\n"
+
+./deploy_gitlab.sh
