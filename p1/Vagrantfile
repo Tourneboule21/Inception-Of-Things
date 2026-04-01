@@ -1,16 +1,17 @@
-env = {}
-File.read(".env").split("\n").each do |ef|
-  env[ef.split("=")[0]] = ef.split("=")[1]
-end
+SERVER_IP = "192.168.56.110"
+AGENT_IP = "192.168.56.111"
+SERVER_HOSTNAME = "lbourniqS"
+AGENT_HOSTNAME = "lcrimetSW"
+TOKEN = 42
 
 Vagrant.configure("2") do |config|
 
   config.vm.box = "debian/trixie64"
   config.vm.box_version = "13.20260121.1"
 
-  config.vm.define env['SERVER_HOSTNAME'] do |server|
-    server.vm.network "private_network", ip: env['SERVER_IP']
-    server.vm.hostname = env['SERVER_HOSTNAME']
+  config.vm.define SERVER_HOSTNAME do |server|
+    server.vm.network "private_network", ip: SERVER_IP
+    server.vm.hostname = SERVER_HOSTNAME
 
     server.vm.provider "libvirt" do |lv|
       lv.cpus = "2"
@@ -19,17 +20,12 @@ Vagrant.configure("2") do |config|
 
     server.vm.provision "shell", name: "dependencies", path: "scripts/dependencies.sh"
 
-    server.vm.provision "k3s-server", type: "shell", after: "dependencies", inline: <<-SHELL
-      curl -sfL https://get.k3s.io | sh -s - \
-      --node-ip #{env['SERVER_IP']} \
-      --token #{env['TOKEN']} \
-      --write-kubeconfig-mode 644
-    SHELL
+    server.vm.provision "k3s-server", type: "shell", after: "k3s-agent", path: "scripts/k3s-server.sh", env: {"SERVER_IP" => SERVER_IP, "TOKEN" => TOKEN}
   end
 
-  config.vm.define env['AGENT_HOSTNAME'] do |agent|
-    agent.vm.network "private_network", ip: env['AGENT_IP']
-    agent.vm.hostname = env['AGENT_HOSTNAME']
+  config.vm.define AGENT_HOSTNAME do |agent|
+    agent.vm.network "private_network", ip: AGENT_IP
+    agent.vm.hostname = AGENT_HOSTNAME
 
     agent.vm.provider "libvirt" do |lv|
       lv.cpus = "1"
@@ -38,13 +34,7 @@ Vagrant.configure("2") do |config|
 
     agent.vm.provision "shell", name: "dependencies", path: "scripts/dependencies.sh"
 
-    agent.vm.provision "k3s-agent", type: "shell", after: "dependencies", inline: <<-SHELL
-      curl -sfL https://get.k3s.io | sh -s - \
-      agent \
-      --node-ip #{env['AGENT_IP']} \
-      --token #{env['TOKEN']} \
-      --server https://#{env['SERVER_IP']}:6443
-    SHELL
+    agent.vm.provision "k3s-agent", type: "shell", after: "dependencies", path: "scripts/k3s-agent.sh", env: {"SERVER_IP" => SERVER_IP, "AGENT_IP" => AGENT_IP, "TOKEN" => TOKEN}
   end
 
 end

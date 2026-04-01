@@ -21,7 +21,7 @@ Vagrant.configure("2") do |config|
 
     server.vm.provision "dependencies", type: "shell", path: "scripts/dependencies.sh"
 
-    server.vm.provision "k3s-server", type: "shell", after: "dependencies", path: "scripts/k3s.sh", env: {"SERVER_IP" => SERVER_IP}
+    server.vm.provision "k3s-server", type: "shell", after: "dependencies", path: "scripts/k3s-server.sh", env: {"SERVER_IP" => SERVER_IP}
 
     server.vm.provision "deployment", type: "shell", after: "k3s-server",  path: "scripts/deploy.sh", run: "always"
 
