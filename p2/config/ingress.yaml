@@ -11,7 +11,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: red-tetris-service
+                name: librespeed-service
                 port:
                   number: 80
     - host: app2.com
@@ -21,7 +21,7 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: librespeed-service
+                name: red-tetris-service
                 port:
                   number: 80
     - host: app3.com
