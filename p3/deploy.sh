@@ -6,7 +6,7 @@ if [ "$CLUSTER_EXIST" = "iot-p3" ] ; then
 	printf "Cluster already exist\n"
 	k3d cluster delete iot-p3
 else
-	k3d cluster create iot-p3
+	k3d cluster create iot-p3 -p "2222:22@loadbalancer"
 fi
 
 kubectl create namespace dev
@@ -17,8 +17,6 @@ rm install.yaml
 kubectl apply -f ./argocd_conf.yaml
 
 kubectl wait --for=condition=Ready -n argocd pod --all --timeout=-1s
-
-argocd admin initial-password -n argocd
 
 ARGO_PASS=$(argocd admin initial-password -n argocd | sed -n 1,1p)
 ARGO_NAME=iot-p3
