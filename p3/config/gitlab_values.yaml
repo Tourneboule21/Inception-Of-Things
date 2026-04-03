@@ -27,15 +27,15 @@ global:
     traefik:
       entrypoint: "gitlab-shell"
 
-nginx-ingress:
-  enabled: false
-
 traefik:
-  install: true
+  fullnameOverride: traefik
   ingressClass:
     enabled: true
     fallbackApiVersion: v1
 
+
+nginx-ingress:
+  enabled: false
 
 gitlab:
   toolbox:
@@ -50,7 +50,4 @@ prometheus:
   install: false
 
 gitlab-runner:
-  install: false
-
-gitlab-exporter:
   install: false

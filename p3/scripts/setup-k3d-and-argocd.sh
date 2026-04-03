@@ -25,7 +25,7 @@ info_message "deleting old k3d cluster...\n"
 k3d cluster delete
 
 info_message "creating new k3d cluster...\n"
-k3d cluster create --k3s-arg="--disable=traefik@server:0"
+k3d cluster create
 
 info_message "creating namespaces ['argocd', 'dev']\n"
 kubectl create namespace argocd
@@ -41,8 +41,7 @@ kubectl apply -f $HOME/IoT/p3/config/argocd.yaml
 info_message "waiting for argocd pods to start...\n"
 kubectl wait --for=condition=Ready pods --all -n argocd --timeout=1042s
 
-password=$(argocd admin initial-password -n argocd | head -n 1)
-info_message "argocd admin password: $password\n"
+argocd_password=$(argocd admin initial-password -n argocd | head -n 1)
 
 #gitlab
 info_message "creating namespace 'gitlab'\n"
@@ -72,4 +71,5 @@ helm install gitlab gitlab/gitlab -n gitlab --values $HOME/IoT/p3/config/gitlab_
 gitlab_password=$(kubectl get secret -n gitlab gitlab-gitlab-initial-root-password -ojsonpath='{.data.password}' | base64 --decode ; echo)
 
 log_info "GITLAB" "root" $gitlab_password
+log_info "ARGOCD" "admin" $argocd_password
 
