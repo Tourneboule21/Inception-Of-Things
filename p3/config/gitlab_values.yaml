@@ -12,7 +12,7 @@ global:
   ingress:
     enabled: true
 
-    configureCertManager: false
+    configureCertmanager: false
     tls:
       enabled: false
 
