@@ -1,3 +1,5 @@
+installCertmanager: false
+
 global:
   edition: ce
 
@@ -21,14 +23,19 @@ global:
       traefik.ingress.kubernetes.io/router.tls: "false"
       traefik.ingress.kubernetes.io/router.entrypoints: web
 
-gitlab-shell:
-  traefik:
-    entrypoint: gitlab-shell
-
-installCertmanager: false
+  gitlab-shell:
+    traefik:
+      entrypoint: "gitlab-shell"
 
 nginx-ingress:
   enabled: false
+
+traefik:
+  install: true
+  ingressClass:
+    enabled: true
+    fallbackApiVersion: v1
+
 
 gitlab:
   toolbox:
