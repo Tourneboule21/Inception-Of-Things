@@ -41,14 +41,13 @@ check_cluster() {
 check_groups() {
 	if [[ $(groups) != *"docker"* && $(id -u) != 0 ]]; then
 		error_message "You are not in the docker group. Add yourself to the docker group before using k3d\n"
-		exit 1
 	fi
 }
 
 check_dependencies() {
 
 	local missing_dep=""
-	local dep_list="docker:kubectl:k3d:helm:argocd"
+	local dep_list="docker:kubectl:k3d:helm"
 
 	local IFS=':'
 	for dep in $dep_list; do
@@ -83,8 +82,6 @@ pushd $(dirname "${BASH_SOURCE[0]}") 2>&1>/dev/null
 
 info_message "Checking for dependencies...\n"
 check_dependencies
-
-helm repo add gitlab https://charts.gitlab.io
 
 check_groups
 
