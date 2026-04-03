@@ -1,0 +1,31 @@
+global:
+  edition: ce
+  hosts:
+    https: false
+    domain: iot.com
+    gitlab:
+      name: gitlab.iot.com
+  ingress:
+    configureCertManager: false
+
+gitlab:
+  toolbox:
+    enabled: false
+  sidekiq:
+    enabled: false
+
+registry:
+  enabled: false
+
+prometheus:
+  install: false
+
+gitlab-runner:
+  install: false
+
+gitlab-exporter:
+  install: false
+
+certmanager-issuer:
+  email: me@example.com
+
