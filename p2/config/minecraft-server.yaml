@@ -1,0 +1,102 @@
+apiVersion: helm.cattle.io/v1
+kind: HelmChartConfig
+metadata:
+  name: traefik
+  namespace: kube-system
+spec:
+  valuesContent: |-
+    ports:
+      web:
+        port: 8000
+        expose:
+          default: true
+        exposedPort: 80
+        protocol: TCP
+      websecure:
+        port: 8443
+        expose:
+          default: true
+        exposedPort: 443
+        protocol: TCP
+      minecraft:
+        port: 25565
+        expose:
+          default: true
+        exposedPort: 25565
+        protocol: TCP
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: minecraft-claim
+spec:
+  accessModes:
+    - ReadWriteOncePod
+  volumeMode: Filesystem
+  storageClassName: ""
+  resources:
+    requests:
+      storage: 500Gi
+  volumeName: minecraft-volume
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: minecraft-volume
+spec:
+  capacity:
+    storage: 500Gi
+  volumeMode: Filesystem
+  storageClassName: ""
+  accessModes:
+    - ReadWriteOncePod
+  persistentVolumeReclaimPolicy: Retain
+  nfs:
+    path: /mnt/minecraft
+    server: 192.168.56.1
+    readOnly: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: minecraft-service
+spec:
+  selector:
+    app: minecraft
+  ports:
+    - name: mc
+      protocol: TCP
+      port: 25565
+      targetPort: mc-svc
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: minecraft-deployment
+  labels:
+    app: minecraft
+spec:
+  selector:
+    matchLabels:
+      app: minecraft
+  template:
+    metadata:
+      labels:
+        app: minecraft
+    spec:
+      containers:
+        - name: minecraft
+          image: itzg/minecraft-server
+          ports:
+            - containerPort: 25565
+              name: mc-svc
+          env:
+            - name: EULA
+              value: "TRUE"
+          volumeMounts:
+          - mountPath: "/data"
+            name: minecraft-volume
+      volumes:
+        - name: minecraft-volume
+          persistentVolumeClaim:
+            claimName: minecraft-claim

@@ -34,3 +34,6 @@ spec:
           ports:
             - containerPort: 80
               name: exca-web-svc
+          env:
+            - name: VITE_APP_WS_SERVER_URL
+              value: "http://collab.app3.com"
