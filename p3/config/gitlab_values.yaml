@@ -18,7 +18,7 @@ global:
     class: traefik
 
     annotations:
-      traefik.ingress.kubernetes.io/router.tls: false
+      traefik.ingress.kubernetes.io/router.tls: "false"
       traefik.ingress.kubernetes.io/router.entrypoints: web
 
 gitlab-shell:
