@@ -1,12 +1,34 @@
 global:
   edition: ce
+
   hosts:
     https: false
     domain: iot.com
     gitlab:
       name: gitlab.iot.com
+
   ingress:
+    enabled: true
+
     configureCertManager: false
+    tls:
+      enabled: false
+
+    provider: traefik
+    class: traefik
+
+    annotations:
+      traefik.ingress.kubernetes.io/router.tls: false
+      traefik.ingress.kubernetes.io/router.entrypoints: web
+
+gitlab-shell:
+  traefik:
+    entrypoint: gitlab-shell
+
+installCertmanager: false
+
+nginx-ingress:
+  enabled: false
 
 gitlab:
   toolbox:
@@ -25,7 +47,3 @@ gitlab-runner:
 
 gitlab-exporter:
   install: false
-
-certmanager-issuer:
-  email: me@example.com
-
