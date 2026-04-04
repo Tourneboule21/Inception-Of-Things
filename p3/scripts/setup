@@ -70,6 +70,9 @@ helm install gitlab gitlab/gitlab -n gitlab --values $HOME/IoT/p3/config/gitlab_
 
 gitlab_password=$(kubectl get secret -n gitlab gitlab-gitlab-initial-root-password -ojsonpath='{.data.password}' | base64 --decode ; echo)
 
+info_message "setting up https...\n"
+kubectl apply -f $HOME/IoT/p3/config/issuer.yaml
+
 log_info "GITLAB" "root" $gitlab_password
 log_info "ARGOCD" "admin" $argocd_password
 
