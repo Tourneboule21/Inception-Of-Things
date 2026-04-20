@@ -1,5 +1,6 @@
 SERVER_IP = "192.168.56.110"
 SERVER_HOSTNAME = "lcrimetS"
+
 TOKEN = 42
 
 Vagrant.configure("2") do |config|
@@ -23,7 +24,6 @@ Vagrant.configure("2") do |config|
     server.vm.provision "file", source: "./traefik-config.yaml", destination: "$HOME/traefik-config.yaml", run: "always"
 
     server.vm.provision "shell", name: "dependencies", path: "scripts/dependencies.sh"
-
 
     agent.vm.provision "k3s-agent", type: "shell", after: "dependencies", path: "scripts/k3s-server.sh", env: {"SERVER_IP" => SERVER_IP, "TOKEN" => TOKEN}
 

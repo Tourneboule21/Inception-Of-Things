@@ -1,0 +1,74 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: kiwix-claim
+spec:
+  accessModes:
+    - ReadOnlyMany
+  volumeMode: Filesystem
+  storageClassName: ""
+  resources:
+    requests:
+      storage: 500Gi
+  volumeName: kiwix-volume
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: kiwix-volume
+spec:
+  capacity:
+    storage: 500Gi
+  volumeMode: Filesystem
+  storageClassName: ""
+  accessModes:
+    - ReadOnlyMany
+  persistentVolumeReclaimPolicy: Retain
+  nfs:
+    path: /mnt/Wiki
+    server: 192.168.56.1
+    readOnly: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kiwix-service
+spec:
+  selector:
+    app: kiwix
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: kiwix-web-svc
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kiwix-deployment
+  labels:
+    app: kiwix
+    phase: test
+spec:
+  selector:
+    matchLabels:
+      app: kiwix
+  template:
+    metadata:
+      labels:
+        app: kiwix
+    spec:
+      containers:
+        - name: kiwix
+          image: ghcr.io/kiwix/kiwix-serve:3.8.2
+          ports:
+            - containerPort: 8080
+              name: kiwix-web-svc
+          args: ["/data/*.zim"]
+          volumeMounts:
+          - mountPath: "/data"
+            name: zim-volume
+      volumes:
+        - name: zim-volume
+          persistentVolumeClaim:
+            claimName: kiwix-claim

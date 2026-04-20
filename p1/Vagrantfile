@@ -1,7 +1,9 @@
 SERVER_IP = "192.168.56.110"
+SERVER_HOSTNAME = "lcrimetS"
+
 AGENT_IP = "192.168.56.111"
-SERVER_HOSTNAME = "lbourniqS"
-AGENT_HOSTNAME = "lcrimetSW"
+AGENT_HOSTNAME = "lbourniqSW"
+
 TOKEN = 42
 
 Vagrant.configure("2") do |config|
