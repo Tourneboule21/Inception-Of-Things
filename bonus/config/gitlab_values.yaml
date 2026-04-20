@@ -18,7 +18,7 @@ global:
 
     annotations:
       traefik.ingress.kubernetes.io/router.tls: "true"
-      traefik.ingress.kuberonetes.io/router.entrypoints: websecure
+      traefik.ingress.kubernetes.io/router.entrypoints: websecure
       cert-manager.io/cluster-issuer: "local-self-signed"
 
   gitlab-shell:
