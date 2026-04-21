@@ -2,7 +2,7 @@
 
 check_dependencies() {
 	local missing_dep=""
-	local dep_list="docker:kubectl:k3d:helm"
+	local dep_list="docker:kubectl:k3d:helm:argocd"
 
 	local IFS=':'
 	for dep in $dep_list; do

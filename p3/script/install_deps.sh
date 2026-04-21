@@ -35,6 +35,12 @@ helm_install() {
 	printf "Helm installed.\n"
 }
 
+argocd_install() {
+	curl -sSL -o argocd-linux-amd64 https://github.com/argoproj/argo-cd/releases/latest/download/argocd-linux-amd64
+	sudo install -m 555 argocd-linux-amd64 /usr/local/bin/argocd
+	rm argocd-linux-amd64
+}
+
 if [[ $(id -u) != 0 ]]; then
 	printf "This script need to be run as root\n"
 	sudo $0 $@
