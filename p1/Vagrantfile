@@ -22,7 +22,7 @@ Vagrant.configure("2") do |config|
 
     server.vm.provision "shell", name: "dependencies", path: "scripts/dependencies.sh"
 
-    server.vm.provision "k3s-server", type: "shell", after: "k3s-agent", path: "scripts/k3s-server.sh", env: {"SERVER_IP" => SERVER_IP, "TOKEN" => TOKEN}
+    server.vm.provision "k3s-server", type: "shell", after: "dependencies", path: "scripts/k3s-server.sh", env: {"SERVER_IP" => SERVER_IP, "TOKEN" => TOKEN}
   end
 
   config.vm.define AGENT_HOSTNAME do |agent|
