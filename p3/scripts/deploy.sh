@@ -97,4 +97,3 @@ argocd app create $CLUSTER_NAME --repo https://github.com/Tourneboule21/test-app
 log_info "ARGOCD" "admin" $ARGO_CD_DEFAULT_PASSWORD "${ARGO_CD_DEFAULT_PASSWORD_MSG}"
 
 popd 2>&1>/dev/null
-# ./deploy_gitlab.sh
