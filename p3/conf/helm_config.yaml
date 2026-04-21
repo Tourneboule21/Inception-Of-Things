@@ -24,15 +24,6 @@ global:
 nginx-ingress:
   enabled: false
 
-traefik:
-  fullnameOverride: traefik
-  ingressClass:
-    enabled: true
-    fallbackApiVersion: v1
-
-nginx-ingress:
-  enabled: false
-
 gitlab:
   toolbox:
     enabled: false
