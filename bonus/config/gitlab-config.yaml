@@ -2,6 +2,7 @@ global:
   edition: ce
 
   hosts:
+    https: false
     domain: iot.com
     gitlab:
       name: gitlab.iot.com
@@ -13,13 +14,13 @@ global:
     class: traefik
 
     tls:
-      enabled: true
-      secretName: gitlab-tls-secret
+      enabled: false
 
     annotations:
-      traefik.ingress.kubernetes.io/router.tls: "true"
-      traefik.ingress.kubernetes.io/router.entrypoints: websecure
-      cert-manager.io/cluster-issuer: "local-self-signed"
+      traefik.ingress.kubernetes.io/router.tls: "false"
+      traefik.ingress.kubernetes.io/router.entrypoints: web
+
+installCertmanager: false
 
 nginx-ingress:
   enabled: false

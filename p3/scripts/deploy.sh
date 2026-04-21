@@ -1,6 +1,7 @@
 #!/bin/env bash
 
 CLUSTER_NAME=${1:-iot-p3}
+APP_NAME="test-app"
 
 pushd $(dirname "${BASH_SOURCE[0]}") 2>&1>/dev/null
 source ./utils.sh
@@ -92,7 +93,7 @@ info_message "Logging into argocd...\n"
 argocd login argocd.com --username admin --password $ARGO_CD_DEFAULT_PASSWORD --insecure --grpc-web
 
 info_message "Creating argocd app...\n"
-argocd app create $CLUSTER_NAME --repo https://github.com/Tourneboule21/test-app --path test-app --dest-namespace dev --dest-server https://kubernetes.default.svc --sync-policy automated --grpc-web
+argocd app create $APP_NAME --repo https://github.com/Tourneboule21/test-app --path test-app --dest-namespace dev --dest-server https://kubernetes.default.svc --sync-policy automated --grpc-web
 
 log_info "ARGOCD" "admin" $ARGO_CD_DEFAULT_PASSWORD "${ARGO_CD_DEFAULT_PASSWORD_MSG}"
 

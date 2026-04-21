@@ -1,7 +1,0 @@
-apiVersion: cert-manager.io/v1
-kind: Issuer
-metadata:
-  namespace: gitlab
-  name: local-self-signed
-spec:
-  selfSigned: {}
