@@ -25,34 +25,46 @@ check_dependencies() {
 	fi
 }
 
-printf "Checking for dependencies...\n"
+info_message "Checking for dependencies...\n"
 check_dependencies
 
 CLUSTER_EXIST=$(k3d cluster list | sed -n 2,2p | awk {'printf $1'})
 
 if [ "$CLUSTER_EXIST" = "iot-p3" ] ; then
-	printf "Cluster already exist\n"
+	info_message "Cluster already exist\n"
 	k3d cluster delete iot-p3
 else
 	k3d cluster create iot-p3 -p "2222:22@loadbalancer"
 fi
 
+info_message "creating 'dev' & 'argocd' namespaces'\n"
 kubectl create namespace dev
 kubectl create namespace argocd
+
+info_message "Installing argocd\n"
 wget https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
 kubectl apply -n argocd --server-side --force-conflicts -f install.yaml
 rm install.yaml
+
 kubectl apply -f ../config/argocd-config.yaml
 
+info_message "Waiting for argocd to start...\n"
 kubectl wait --for=condition=Ready -n argocd pod --all --timeout=-1s
 
-ARGO_PASS=$(argocd admin initial-password -n argocd | sed -n 1,1p)
+info_message "Setting argocd env variables...\n"
 ARGO_NAME=iot-p3
 
-argocd login argocd.com --username admin --password $ARGO_PASS --insecure
+ARGO_CD_SET_PASSWORD=$(argocd admin initial-password -n argocd)
+ARGO_CD_DEFAULT_PASSWORD=$(echo ${ARGO_CD_SET_PASSWORD} | cut -d' ' -f1)
+ARGO_CD_DEFAULT_PASSWORD_MSG=$(echo ${ARGO_CD_SET_PASSWORD} | cut -d' ' -f2-)
+
+info_message "Loging in to argocd...\n"
+argocd login argocd.com --username admin --password $ARGO_CD_DEFAULT_PASSWORD --insecure
+
+info_message "Creating argocd app...\n"
 argocd app create $ARGO_NAME --repo https://github.com/Tourneboule21/test-app --path test-app --dest-namespace dev --dest-server https://kubernetes.default.svc
 argocd app sync $ARGO_NAME
 
-printf "login admin:$ARGO_PASS\n"
+log_info "ARGOCD" "admin" $ARGO_CD_DEFAULT_PASSWORD $ARGO_CD_DEFAULT_PASSWORD_MSG
 
 ./deploy_gitlab.sh
