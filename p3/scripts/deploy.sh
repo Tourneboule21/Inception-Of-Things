@@ -1,4 +1,9 @@
-#!/bin/bash
+#!/bin/env bash
+
+CLUSTER_NAME=${1:-iot-p3}
+
+pushd $(dirname "${BASH_SOURCE[0]}") 2>&1>/dev/null
+source ./utils.sh
 
 check_dependencies() {
 	local missing_dep=""
@@ -25,26 +30,52 @@ check_dependencies() {
 	fi
 }
 
+check_cluster() {
+	local confirm=""
+
+	if [[ $(k3d cluster list --no-headers | grep ${CLUSTER_NAME}) != "" ]]; then
+		warning_message "Cluster ${CLUSTER_NAME} already exist.\n" 
+		while [[ ${confirm} != "y" && ${confirm} != "Y" ]]; do
+			read -s -n1 -p "Proceed anyway [y/N]: " confirm
+			printf "\n"
+			if [[ $(echo ${confirm} | wc -c) -le 1 || ${confirm} == "n" || ${confirm} == "N" ]]; then
+				cancel
+			fi
+			CLUSTER_ALREADY_EXIST=1
+		done
+	fi
+}
+
+check_groups() {
+	if [[ $(groups) != *"docker"* && $(id -u) != 0 ]]; then
+		error_message "You are not in the docker group. Add yourself to the docker group before using k3d\n"
+	fi
+}
+
 info_message "Checking for dependencies...\n"
 check_dependencies
 
-CLUSTER_EXIST=$(k3d cluster list | sed -n 2,2p | awk {'printf $1'})
+check_groups
 
-if [ "$CLUSTER_EXIST" = "iot-p3" ] ; then
-	info_message "Cluster already exist\n"
-	k3d cluster delete iot-p3
-else
-	k3d cluster create iot-p3 -p "2222:22@loadbalancer"
+check_cluster
+if [ ${CLUSTER_ALREADY_EXIST} -eq 1 ]; then
+	info_message "Delete ${CLUSTER_NAME} cluster...\n"
+	k3d cluster delete ${CLUSTER_NAME}
 fi
 
-info_message "creating 'dev' & 'argocd' namespaces'\n"
+info_message "Create new ${CLUSTER_NAME} cluster...\n"
+k3d cluster create ${CLUSTER_NAME}
+
 kubectl create namespace dev
 kubectl create namespace argocd
 
-info_message "Installing argocd\n"
-wget https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
-kubectl apply -n argocd --server-side --force-conflicts -f install.yaml
-rm install.yaml
+info_message "Installing argocd...\n"
+kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+if [[ $? != 0 ]]; then
+	error_message "Failed to install agrocd\n"
+	popd 2>&1>/dev/null
+	exit $?
+fi
 
 kubectl apply -f ../config/argocd-config.yaml
 
@@ -52,19 +83,18 @@ info_message "Waiting for argocd to start...\n"
 kubectl wait --for=condition=Ready -n argocd pod --all --timeout=-1s
 
 info_message "Setting argocd env variables...\n"
-ARGO_NAME=iot-p3
 
 ARGO_CD_SET_PASSWORD=$(argocd admin initial-password -n argocd)
 ARGO_CD_DEFAULT_PASSWORD=$(echo ${ARGO_CD_SET_PASSWORD} | cut -d' ' -f1)
 ARGO_CD_DEFAULT_PASSWORD_MSG=$(echo ${ARGO_CD_SET_PASSWORD} | cut -d' ' -f2-)
 
-info_message "Loging in to argocd...\n"
-argocd login argocd.com --username admin --password $ARGO_CD_DEFAULT_PASSWORD --insecure
+info_message "Logging into argocd...\n"
+argocd login argocd.com --username admin --password $ARGO_CD_DEFAULT_PASSWORD --insecure --grpc-web
 
 info_message "Creating argocd app...\n"
-argocd app create $ARGO_NAME --repo https://github.com/Tourneboule21/test-app --path test-app --dest-namespace dev --dest-server https://kubernetes.default.svc
-argocd app sync $ARGO_NAME
+argocd app create $CLUSTER_NAME --repo https://github.com/Tourneboule21/test-app --path test-app --dest-namespace dev --dest-server https://kubernetes.default.svc --sync-policy automated --grpc-web
 
-log_info "ARGOCD" "admin" $ARGO_CD_DEFAULT_PASSWORD $ARGO_CD_DEFAULT_PASSWORD_MSG
+log_info "ARGOCD" "admin" $ARGO_CD_DEFAULT_PASSWORD "${ARGO_CD_DEFAULT_PASSWORD_MSG}"
 
-./deploy_gitlab.sh
+popd 2>&1>/dev/null
+# ./deploy_gitlab.sh

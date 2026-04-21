@@ -7,6 +7,21 @@ info_message() {
 	printf "$@"
 }
 
+
+warning_message() {
+	printf "\e[38;2;245;214;39m[WARNING]\e[0m $@"
+}
+
+error_message() {
+	printf "\e[38;2;245;39;39m[ERROR]\e[0m $@"
+}
+
+cancel() {
+	printf "Cancel...\n"
+	popd 2>&1>/dev/null
+	exit 0
+}
+
 log_info() {
 	print_blue "----[ $1 ]----\n"
 	print_blue "Login: "
