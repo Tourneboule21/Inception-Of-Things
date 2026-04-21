@@ -1,0 +1,45 @@
+global:
+  hosts:
+    domain: iot.com
+    https: false
+    gitlab:
+      name: gitlab.iot.com
+  ingress:
+    configureCertmanager: false
+    tls:
+      enabled: false
+    provider: traefik
+    class: traefik
+    annotations:
+      traefik.ingress.kubernetes.io/router.tls: "false"
+      traefik.ingress.kubernetes.io/router.entrypoints: web
+      #https://doc.traefik.io/traefik/reference/routing-configuration/kubernetes/ingress/
+  gitlab-shell:
+    traefik:
+      entrypoint: "gitlab-shell"
+    service:
+      type: LoadBalancer
+      annotations:
+      tcpExternalConfig: true
+
+nginx-ingress:
+  enabled: false
+
+traefik:
+  fullnameOverride: traefik
+  ingressClass:
+    enabled: true
+    fallbackApiVersion: v1
+
+installCertmanager: false
+gitlab-runner:
+  install: false
+gitlab-exporter:
+  install: false
+sidekiq:
+  enabled: false
+gitlab:
+  toolbox:
+    enabled: false
+prometheus:
+  install: false
