@@ -42,7 +42,7 @@ kubectl create namespace argocd
 wget https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
 kubectl apply -n argocd --server-side --force-conflicts -f install.yaml
 rm install.yaml
-kubectl apply -f ../conf/argocd_conf.yaml
+kubectl apply -f ../config/argocd-config.yaml
 
 kubectl wait --for=condition=Ready -n argocd pod --all --timeout=-1s
 
