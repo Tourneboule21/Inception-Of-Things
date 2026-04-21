@@ -38,3 +38,6 @@ prometheus:
 
 gitlab-runner:
   install: false
+
+gitlab-exporter:
+  install: false
