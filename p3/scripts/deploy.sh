@@ -2,6 +2,7 @@
 
 CLUSTER_NAME=${1:-iot-p3}
 APP_NAME="test-app"
+CLUSTER_ALREADY_EXIST=0
 
 pushd $(dirname "${BASH_SOURCE[0]}") 2>&1>/dev/null
 source ./utils.sh
@@ -73,7 +74,7 @@ kubectl create namespace argocd
 info_message "Installing argocd...\n"
 kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
 if [[ $? != 0 ]]; then
-	error_message "Failed to install agrocd\n"
+	error_message "Failed to install argocd\n"
 	popd 2>&1>/dev/null
 	exit $?
 fi
@@ -93,7 +94,24 @@ info_message "Logging into argocd...\n"
 argocd login argocd.com --username admin --password $ARGO_CD_DEFAULT_PASSWORD --insecure --grpc-web
 
 info_message "Creating argocd app...\n"
-argocd app create $APP_NAME --repo https://github.com/Tourneboule21/test-app --path test-app --dest-namespace dev --dest-server https://kubernetes.default.svc --sync-policy automated --grpc-web
+iteration=0
+fail="false"
+until argocd app create $APP_NAME --repo https://github.com/Tourneboule21/lcrimet-ception --path test-app --dest-namespace dev --dest-server https://kubernetes.default.svc --sync-policy automated --grpc-web 2>&1>/dev/null; do
+	printf "Iteration: ${iteration}\n"
+	if [ $iteration -gt 4 ]; then
+		fail="true"
+		break
+	fi
+	error_message "Failed to create ${APP_NAME}\n"
+	printf "Retrying..."
+	iteration=$((iteration+1))
+done
+
+if [[ $fail == "true" ]]; then
+	warning_message "Failed to create ${APP_NAME}, add it manually\n"
+else
+	info_message "${APP_NAME} created successfully\n"
+fi
 
 log_info "ARGOCD" "admin" $ARGO_CD_DEFAULT_PASSWORD "${ARGO_CD_DEFAULT_PASSWORD_MSG}"
 

@@ -9,7 +9,7 @@ helm repo add gitlab https://charts.gitlab.io
 helm repo update
 
 info_message "Installing gitlab..."
-helm install -n gitlab gitlab gitlab/gitlab --values ../config/gitlab-config.yaml
+helm install --version 9.11.0 -n gitlab gitlab gitlab/gitlab --values ../config/gitlab-config.yaml
 
 info_message "Applying ssh-config...\n"
 kubectl apply -f ../config/ssh-config.yaml

@@ -1,7 +1,7 @@
 #!/bin/env bash
 
 kubectl apply -f config/
-until kubectl get crd ingressroutetcps.traefik.io &> /dev/null; do
-  sleep 5
+until kubectl api-resources | grep IngressRouteTCP &> /dev/null; do
+  sleep 2
 done
 kubectl apply -f traefik-config.yaml

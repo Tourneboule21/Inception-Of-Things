@@ -28,7 +28,7 @@ spec:
         app: red-tetris
     spec:
       containers:
-        - name: red-tetris
+        - name: red-tetris-container
           image: loku74/red-tetris
           ports:
             - containerPort: 3000

@@ -59,7 +59,7 @@ spec:
         app: kiwix
     spec:
       containers:
-        - name: kiwix
+        - name: kiwix-container
           image: ghcr.io/kiwix/kiwix-serve:3.8.2
           ports:
             - containerPort: 8080

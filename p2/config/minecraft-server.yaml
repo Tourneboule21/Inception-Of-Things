@@ -85,7 +85,7 @@ spec:
         app: minecraft
     spec:
       containers:
-        - name: minecraft
+        - name: minecraft-container
           image: itzg/minecraft-server
           ports:
             - containerPort: 25565

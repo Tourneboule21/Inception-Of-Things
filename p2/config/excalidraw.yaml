@@ -29,7 +29,7 @@ spec:
         app: excalidraw
     spec:
       containers:
-        - name: excalidraw
+        - name: excalidraw-container
           image: excalidraw/excalidraw
           ports:
             - containerPort: 80
